@@ -7,7 +7,7 @@ you get a clear error message instead of a silent failure.
 """
 
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, field_validator
 
 
 class Settings(BaseSettings):
@@ -20,6 +20,36 @@ class Settings(BaseSettings):
 
     # --- Wallet ---
     private_key: str = Field(description="Polygon wallet private key")
+
+    @field_validator("private_key")
+    @classmethod
+    def clean_private_key(cls, v: str) -> str:
+        """Strip BOM, quotes, whitespace and validate hex format."""
+        # Remove BOM (Windows Notepad UTF-8 with BOM)
+        v = v.lstrip("\ufeff")
+        # Remove surrounding quotes and whitespace
+        v = v.strip().strip("'\"").strip()
+        # Ensure 0x prefix
+        raw = v.removeprefix("0x").removeprefix("0X")
+        if not raw:
+            raise ValueError(
+                "PRIVATE_KEY is empty. Please set your wallet private key in .env"
+            )
+        # Validate hex characters
+        try:
+            int(raw, 16)
+        except ValueError:
+            raise ValueError(
+                f"PRIVATE_KEY contains non-hex characters. "
+                f"It must be a 64-character hex string (with optional 0x prefix). "
+                f"Check .env for hidden characters, quotes, or BOM encoding."
+            )
+        if len(raw) != 64:
+            raise ValueError(
+                f"PRIVATE_KEY must be 64 hex characters (got {len(raw)}). "
+                f"Check that you copied the full key."
+            )
+        return "0x" + raw
 
     # --- Bot Settings ---
     starting_balance: float = Field(default=100.0, description="Starting balance in USDC")
