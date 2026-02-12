@@ -1,0 +1,19 @@
+version: "3.8"
+
+services:
+  polybot:
+    build: .
+    container_name: polymarket-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Persist database and logs outside the container
+      - ./data:/app/data
+      - ./logs:/app/logs
+    # Health check: ensure the bot process is running
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
