@@ -43,9 +43,8 @@ class TradeExecutor:
         """Initialize the CLOB client with credentials."""
         self._client = ClobClient(
             self.settings.clob_api_url,
-            key=self.settings.polymarket_api_key,
+            key=self.settings.private_key,
             chain_id=137,  # Polygon mainnet
-            funder=self.settings.private_key,
             signature_type=2,  # POLY_GNOSIS_SAFE
             creds={
                 "apiKey": self.settings.polymarket_api_key,

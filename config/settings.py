@@ -21,6 +21,20 @@ class Settings(BaseSettings):
     # --- Wallet ---
     private_key: str = Field(description="Polygon wallet private key")
 
+    @field_validator("polymarket_api_key", "polymarket_api_secret", "polymarket_api_passphrase")
+    @classmethod
+    def reject_placeholder_creds(cls, v: str, info) -> str:
+        """Reject placeholder values that ship with .env.example."""
+        placeholders = {"your_api_key_here", "your_api_secret_here", "your_passphrase_here"}
+        cleaned = v.strip().strip("'\"").strip()
+        if cleaned in placeholders or not cleaned:
+            name = info.field_name.upper()
+            raise ValueError(
+                f"{name} is still set to a placeholder. "
+                f"Please update it in .env with your real Polymarket credentials."
+            )
+        return cleaned
+
     @field_validator("private_key")
     @classmethod
     def clean_private_key(cls, v: str) -> str:
